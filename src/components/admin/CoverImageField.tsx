@@ -3,7 +3,12 @@
 import { useCallback, useId, useState } from "react";
 import DefaultCoverBanner from "@/components/ui/DefaultCoverBanner";
 import { parseArticleImages, serializeArticleImages } from "@/lib/article-images";
-import { compressImageFile, isDataImageUrl, isHttpImageUrl } from "@/lib/image-compress";
+import {
+  compressImageFile,
+  isDataImageUrl,
+  isHttpImageUrl,
+  uploadImageDataUrl,
+} from "@/lib/image-compress";
 
 const MAX_IMAGES = 12;
 
@@ -44,6 +49,7 @@ export default function CoverImageField({
     return allowMultiple ? parsed : parsed.slice(0, 1);
   });
   const [busy, setBusy] = useState(false);
+  const [statusText, setStatusText] = useState("Mengompres gambar…");
   const [localError, setLocalError] = useState<string | null>(null);
   const [urlDraft, setUrlDraft] = useState("");
 
@@ -68,9 +74,10 @@ export default function CoverImageField({
       }
 
       setBusy(true);
+      setStatusText("Mengompres & mengunggah gambar…");
       setLocalError(null);
       try {
-        const compressedList: string[] = [];
+        const uploadedList: string[] = [];
         const maxToProcess = allowMultiple
           ? Math.max(0, MAX_IMAGES - images.length)
           : 1;
@@ -87,16 +94,21 @@ export default function CoverImageField({
             quality: 0.82,
             ...(cropAspect ? { cropAspect } : {}),
           });
-          compressedList.push(dataUrl);
+          const { url } = await uploadImageDataUrl(dataUrl);
+          uploadedList.push(url);
         }
 
         setImages((prev) =>
           allowMultiple
-            ? [...prev, ...compressedList].slice(0, MAX_IMAGES)
-            : compressedList.slice(0, 1),
+            ? [...prev, ...uploadedList].slice(0, MAX_IMAGES)
+            : uploadedList.slice(0, 1),
         );
-      } catch {
-        setLocalError("Gagal memproses gambar. Coba file lain.");
+      } catch (err) {
+        setLocalError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Gagal memproses gambar. Coba file lain.",
+        );
       } finally {
         setBusy(false);
       }
@@ -182,7 +194,7 @@ export default function CoverImageField({
         />
         <p className="text-sm font-semibold text-slate-700">
           {busy
-            ? "Mengompres gambar…"
+            ? statusText
             : allowMultiple
               ? "Tarik foto sampul ke sini, atau klik untuk pilih (bisa pilih banyak foto sekaligus)"
               : "Tarik foto sampul ke sini, atau klik untuk pilih"}

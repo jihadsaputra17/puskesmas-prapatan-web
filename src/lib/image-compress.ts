@@ -62,3 +62,59 @@ export function isHttpImageUrl(value: string) {
     return false;
   }
 }
+
+export function dataUrlToFile(dataUrl: string, baseName = "image"): File {
+  const match = dataUrl.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,(.+)$/i);
+  if (!match) {
+    throw new Error("Format data gambar tidak valid.");
+  }
+  const mime = match[1].toLowerCase();
+  const base64 = match[2];
+  const ext = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new File([bytes], `${baseName}.${ext}`, { type: mime });
+}
+
+/**
+ * Upload a compressed data URL to `/api/upload` (Vercel Blob).
+ * Falls back to returning the original data URL when Blob is not configured (HTTP 503 BLOB_NOT_CONFIGURED).
+ */
+export async function uploadImageDataUrl(
+  dataUrl: string,
+  options?: { folder?: string; baseName?: string },
+): Promise<{ url: string; storage: "blob" | "inline-fallback" }> {
+  const file = dataUrlToFile(dataUrl, options?.baseName ?? "image");
+  const body = new FormData();
+  body.append("file", file);
+  if (options?.folder) {
+    body.append("folder", options.folder);
+  }
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body,
+  });
+
+  if (res.status === 503) {
+    const payload = (await res.json().catch(() => null)) as { code?: string } | null;
+    if (payload?.code === "BLOB_NOT_CONFIGURED") {
+      return { url: dataUrl, storage: "inline-fallback" };
+    }
+  }
+
+  if (!res.ok) {
+    const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(payload?.error || "Gagal mengunggah gambar ke server.");
+  }
+
+  const payload = (await res.json()) as { url?: string };
+  if (!payload.url || !isHttpImageUrl(payload.url)) {
+    throw new Error("Respons server upload tidak valid.");
+  }
+
+  return { url: payload.url, storage: "blob" };
+}
