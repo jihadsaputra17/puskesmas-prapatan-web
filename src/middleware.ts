@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
-  const requestHeaders = new Headers(request.headers);
+export function middleware() {
+  const response = NextResponse.next();
 
   // Terapkan CSP dan header keamanan lainnya di lingkungan produksi
   if (process.env.NODE_ENV === "production") {
@@ -22,27 +21,22 @@ export function middleware(request: NextRequest) {
       upgrade-insecure-requests;
     `;
 
-    requestHeaders.set(
+    response.headers.set(
       "Content-Security-Policy",
       cspHeader.replace(/\s{2,}/g, " ").trim(),
     );
 
-    requestHeaders.set("Referrer-Policy", "origin-when-cross-origin");
-    requestHeaders.set("X-Content-Type-Options", "nosniff");
-    requestHeaders.set("X-DNS-Prefetch-Control", "on");
-    requestHeaders.set("X-Frame-Options", "DENY");
-    requestHeaders.set(
+    response.headers.set("Referrer-Policy", "origin-when-cross-origin");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-DNS-Prefetch-Control", "on");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set(
       "Strict-Transport-Security",
       "max-age=31536000; includeSubDomains; preload",
     );
   }
 
-  return NextResponse.next({
-    headers: requestHeaders,
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  return response;
 }
 
 export const config = {

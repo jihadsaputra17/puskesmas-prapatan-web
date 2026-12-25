@@ -181,7 +181,13 @@ export const settingsSchema = z.object({
   whatsapp: z.string().trim().optional(),
   hero_title: z.string().trim().min(1).optional(),
   hero_subtitle: z.string().trim().min(1).optional(),
-  hero_images: optionalNewsImage,
+  hero_images: z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value.trim()))
+    .refine((value) => value === undefined || isValidArticleImageField(value), {
+      message: "Gambar harus URL HTTP(S) atau unggahan gambar (maks 12 foto, @ ~1.5MB terkompres)",
+    }),
 }).strict();
 
 const userIdSchema = z.string().trim().uuid();
