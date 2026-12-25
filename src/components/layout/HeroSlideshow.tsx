@@ -132,7 +132,7 @@ export default function HeroSlideshow({
               }}
             >
               <div className="content-container relative z-10 w-full py-16 md:py-24">
-                <div className="max-w-2xl">
+                <div className="max-w-2xl px-14 sm:px-16">
                   <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
                     {slide.title}
                   </h1>

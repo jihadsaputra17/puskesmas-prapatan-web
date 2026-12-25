@@ -21,6 +21,7 @@ export default function PengaduanForm() {
       phone: String(fd.get("phone") || ""),
       email: String(fd.get("email") || ""),
       message: String(fd.get("message") || ""),
+      website: String(fd.get("website") || ""),
     };
 
     const form = event.currentTarget;
@@ -84,6 +85,16 @@ export default function PengaduanForm() {
         onSubmit={handleSubmit}
         aria-busy={status.type === "sending"}
       >
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input
+            type="text"
+            id="website"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">
             Nama lengkap <span className="text-red-600">*</span>

@@ -2,6 +2,32 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { kirimPengaduan } from "@/lib/email";
 
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const rateLimitStore = new Map<string, number[]>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const timestamps = (rateLimitStore.get(key) ?? []).filter(
+    (timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS,
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
+    rateLimitStore.set(key, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  rateLimitStore.set(key, timestamps);
+  // Prevent unbounded growth on long-lived instances
+  if (rateLimitStore.size > 1000) {
+    for (const [k, list] of rateLimitStore) {
+      if (list.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) {
+        rateLimitStore.delete(k);
+      }
+    }
+  }
+  return false;
+}
+
 const pengaduanSchema = z.object({
   name: z
     .string()
@@ -31,10 +57,23 @@ const pengaduanSchema = z.object({
     .trim()
     .min(1, "Nama, nomor HP, dan isi pengaduan wajib diisi.")
     .max(4000, "Isi pengaduan maksimal 4.000 karakter."),
+  website: z.string().optional().default(""),
 });
 
 export async function POST(request: Request) {
   try {
+    const clientIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip")?.trim() ||
+      "unknown";
+
+    if (isRateLimited(clientIp)) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pengiriman pengaduan. Silakan coba lagi beberapa menit lagi." },
+        { status: 429 },
+      );
+    }
+
     let body: unknown;
     try {
       body = await request.json();
@@ -52,7 +91,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: firstError }, { status: 400 });
     }
 
-    await kirimPengaduan(parsed.data);
+    // Silently accept honeypot-triggered submissions without sending email
+    if (parsed.data.website.trim() !== "") {
+      return NextResponse.json({ success: true });
+    }
+
+    const { website: _honeypot, ...payload } = parsed.data;
+    void _honeypot;
+    await kirimPengaduan(payload);
 
     return NextResponse.json({ success: true });
   } catch (error) {
