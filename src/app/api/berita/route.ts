@@ -16,6 +16,8 @@ function newsFromForm(formData: FormData) {
     content: formData.get("content"),
     image_url: typeof image === "string" ? image : "",
     template: formData.get("template") || "standard",
+    author_name: typeof formData.get("author_name") === "string" ? String(formData.get("author_name")) : "",
+    author_role: typeof formData.get("author_role") === "string" ? String(formData.get("author_role")) : "",
   };
 }
 function invalidate() { revalidatePath("/admin/berita"); revalidatePath("/berita"); revalidatePath("/"); }
@@ -33,8 +35,8 @@ export async function POST(request: Request) {
     }
     const parsed = newsSchema.safeParse(newsFromForm(formData));
     if (!parsed.success) return NextResponse.json({ error: "Data berita tidak valid.", fields: formatFieldErrors(parsed.error) }, { status: 400 });
-    const { title, slug, excerpt, content, image_url, template } = parsed.data;
-    await sql`INSERT INTO health_news (title, slug, excerpt, content, image_url, template) VALUES (${title}, ${slug}, ${excerpt}, ${content}, ${image_url || ""}, ${template})`;
+    const { title, slug, excerpt, content, image_url, template, author_name, author_role } = parsed.data;
+    await sql`INSERT INTO health_news (title, slug, excerpt, content, image_url, template, author_name, author_role) VALUES (${title}, ${slug}, ${excerpt}, ${content}, ${image_url || ""}, ${template}, ${author_name || ""}, ${author_role || ""})`;
     invalidate();
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

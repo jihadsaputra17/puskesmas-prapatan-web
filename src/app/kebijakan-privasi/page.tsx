@@ -28,9 +28,9 @@ export default function KebijakanPrivasiPage() {
               <h2 className="text-xl font-bold text-navy">Informasi yang Anda kirim</h2>
               <p className="mt-3">
                 Jangan masukkan rekam medis, diagnosis, nomor identitas, atau data kesehatan
-                sensitif ke formulir publik. Data yang dikirim melalui formulir hanya boleh
-                diproses setelah layanan penerimaan pengaduan resmi tersedia dan kebijakannya
-                dikonfirmasi.
+                sensitif ke formulir publik. Pengaduan yang Anda kirimkan melalui formulir resmi
+                akan diteruskan ke email Puskesmas Prapatan dan dapat dicatat di sistem internal
+                admin semata-mata untuk keperluan tindak lanjut layanan.
               </p>
             </section>
             <section>

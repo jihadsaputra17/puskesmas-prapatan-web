@@ -72,8 +72,8 @@ export default async function DetailBeritaPage({
 
   const template = berita.template || "standard";
   const category = categoryLabel(template);
-  const authorName = "Admin Puskesmas";
-  const authorRole = "Tim Promosi Kesehatan";
+  const authorName = String(berita.author_name || "").trim() || "Admin Puskesmas";
+  const authorRole = String(berita.author_role || "").trim() || "Tim Promosi Kesehatan";
   const initials = authorInitials(authorName);
   const minutes = readingMinutes(String(berita.content || ""), String(berita.excerpt || ""));
   const published = new Date(berita.published_at);
@@ -190,9 +190,9 @@ export default async function DetailBeritaPage({
             {initials}
           </span>
           <div>
-            <p className="font-bold text-navy">Admin Puskesmas Prapatan</p>
+            <p className="font-bold text-navy">{authorName}</p>
             <p className="text-[0.8125rem] text-slate-600">
-              Tim Promosi Kesehatan · Kota Balikpapan
+              {authorRole} · Kota Balikpapan
             </p>
           </div>
         </div>

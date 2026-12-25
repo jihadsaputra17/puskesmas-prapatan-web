@@ -28,7 +28,7 @@ Konten HTML layanan dan berita diproses melalui `sanitizeArticleHtml` sebelum di
 - Peran CMS hanya `admin` dan `superadmin`. Manajemen akun pengguna hanya untuk `superadmin`.
 - Gambar CMS menerima URL HTTP/HTTPS publik atau unggahan gambar `data:image/*;base64` terkompres (dibatasi per ukuran dan jumlah item di validasi server). Untuk skala produksi yang lebih baik, pertimbangkan migrasi penyimpanan gambar ke object storage seperti Vercel Blob.
 - Setiap mutasi CMS baru wajib memvalidasi data dan mengotorisasi peran di server, termasuk API route dan server action. Validasi klien hanya bantuan UX.
-- Form pengaduan publik tidak menyimpan keluhan atau data pengirim. Gunakan kanal resmi puskesmas untuk pengaduan yang perlu ditindaklanjuti.
+- Form pengaduan publik mengirim email ke kanal resmi dan menyimpan pengaduan ke tabel `complaints` (setelah migration `008`) agar dapat ditinjau di panel admin. Jangan masukkan data medis sensitif.
 
 ## Deployment
 
@@ -45,9 +45,11 @@ psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_ppid_items.sql
 psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/004_website_poll.sql
 psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/005_jadwal_medis.sql
 psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/006_standar_pelayanan_items.sql
+psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/007_news_author.sql
+psql "$POSTGRES_URL" -v ON_ERROR_STOP=1 -f db/migrations/008_complaints.sql
 ```
 
-Migration `001` membuat tabel CMS dasar (`users`, `health_news`, `layanan_poli`, `jadwal_dokter`, `website_settings`), index, dan default setting yang belum ada. Migration `002`–`006` menambah tabel/kolom untuk profil dokter, PPID, polling website, jenis tenaga medis pada jadwal, dan standar pelayanan. Semuanya aman dijalankan ulang tanpa menimpa data yang sudah ada. Jalankan sebelum application rollout yang memakai tabel terkait; akun admin awal tetap harus dibuat sesuai prosedur operator yang aman, bukan dari request runtime tanpa autentikasi.
+Migration `001` membuat tabel CMS dasar (`users`, `health_news`, `layanan_poli`, `jadwal_dokter`, `website_settings`), index, dan default setting yang belum ada. Migration `002`–`008` menambah tabel/kolom untuk profil dokter, PPID, polling website, jenis tenaga medis pada jadwal, standar pelayanan, penulis berita, dan daftar pengaduan. Semuanya aman dijalankan ulang tanpa menimpa data yang sudah ada. Jalankan sebelum application rollout yang memakai tabel terkait; akun admin awal tetap harus dibuat sesuai prosedur operator yang aman, bukan dari request runtime tanpa autentikasi.
 
 Static guard untuk migration:
 

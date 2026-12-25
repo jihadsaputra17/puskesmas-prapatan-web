@@ -118,6 +118,16 @@ export default function SiteFooter({ settings }: { settings: Record<string, stri
               </p>
             )}
           </div>
+          <div className="mt-4 overflow-hidden rounded-[var(--radius-sm)] border border-white/15 bg-white/5">
+            <iframe
+              title={`Lokasi ${name} di Google Maps`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
+              className="h-36 w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </address>
       </div>
 

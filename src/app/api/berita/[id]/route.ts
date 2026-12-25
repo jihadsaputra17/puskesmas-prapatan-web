@@ -17,6 +17,8 @@ function newsFromForm(formData: FormData) {
     content: formData.get("content"),
     image_url: typeof image === "string" ? image : "",
     template: formData.get("template") || "standard",
+    author_name: typeof formData.get("author_name") === "string" ? String(formData.get("author_name")) : "",
+    author_role: typeof formData.get("author_role") === "string" ? String(formData.get("author_role")) : "",
   };
 }
 
@@ -42,8 +44,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
     const parsed = newsSchema.safeParse(newsFromForm(formData));
     if (!parsed.success) return NextResponse.json({ error: "Data berita tidak valid.", fields: formatFieldErrors(parsed.error) }, { status: 400 });
-    const { title, slug, excerpt, content, image_url, template } = parsed.data;
-    await sql`UPDATE health_news SET title = ${title}, slug = ${slug}, excerpt = ${excerpt}, content = ${content}, image_url = ${image_url || ""}, template = ${template} WHERE id = ${id}::uuid`;
+    const { title, slug, excerpt, content, image_url, template, author_name, author_role } = parsed.data;
+    await sql`UPDATE health_news SET title = ${title}, slug = ${slug}, excerpt = ${excerpt}, content = ${content}, image_url = ${image_url || ""}, template = ${template}, author_name = ${author_name || ""}, author_role = ${author_role || ""} WHERE id = ${id}::uuid`;
     invalidate(); return NextResponse.json({ success: true });
   } catch (error: unknown) {
     console.error("API Update Berita Error:", error);

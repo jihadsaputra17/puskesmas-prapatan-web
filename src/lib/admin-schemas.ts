@@ -64,6 +64,8 @@ export const newsSchema = z.object({
   content: newsContent,
   image_url: optionalNewsImage,
   template: z.enum(["standard", "hero-overlay", "minimalist"]),
+  author_name: z.string().trim().max(120).optional().default(""),
+  author_role: z.string().trim().max(120).optional().default(""),
 }).strict();
 
 export const PPID_CATEGORIES = [

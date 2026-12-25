@@ -81,6 +81,8 @@ type Values = {
   content?: string;
   image_url?: string;
   template?: string;
+  author_name?: string;
+  author_role?: string;
 };
 
 export default function BeritaFormFields({
@@ -213,6 +215,41 @@ export default function BeritaFormFields({
         <FieldHint id="category">
           Hanya mengubah label chip di atas judul. Semua berita memakai layout majalah yang sama.
         </FieldHint>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="author_name" className="mb-1 block text-sm font-medium text-[var(--ink)]">
+            Nama penulis (opsional)
+          </label>
+          <input
+            id="author_name"
+            name="author_name"
+            defaultValue={values.author_name ?? ""}
+            maxLength={120}
+            aria-describedby={describedBy("author_name") || "author_name-hint"}
+            className="input-field"
+            placeholder="Contoh: dr. Siti Aminah"
+          />
+          <FieldHint id="author_name">Kosong = &quot;Admin Puskesmas&quot;.</FieldHint>
+          <FieldError id="author_name" message={fields.author_name} />
+        </div>
+        <div>
+          <label htmlFor="author_role" className="mb-1 block text-sm font-medium text-[var(--ink)]">
+            Jabatan / peran penulis (opsional)
+          </label>
+          <input
+            id="author_role"
+            name="author_role"
+            defaultValue={values.author_role ?? ""}
+            maxLength={120}
+            aria-describedby={describedBy("author_role") || "author_role-hint"}
+            className="input-field"
+            placeholder="Contoh: Tim Promosi Kesehatan"
+          />
+          <FieldHint id="author_role">Kosong = &quot;Tim Promosi Kesehatan&quot;.</FieldHint>
+          <FieldError id="author_role" message={fields.author_role} />
+        </div>
       </div>
 
       <div>

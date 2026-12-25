@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sql } from "@vercel/postgres";
 import { z } from "zod";
 import { kirimPengaduan } from "@/lib/email";
 
@@ -99,6 +100,16 @@ export async function POST(request: Request) {
     const { website: _honeypot, ...payload } = parsed.data;
     void _honeypot;
     await kirimPengaduan(payload);
+
+    // Best-effort DB save so admin panel can review complaints once migration 008 is applied
+    try {
+      await sql`
+        INSERT INTO complaints (name, phone, email, message, status)
+        VALUES (${payload.name}, ${payload.phone}, ${payload.email || ""}, ${payload.message}, 'baru')
+      `;
+    } catch (dbError) {
+      console.error("Complaint DB save skipped:", dbError);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

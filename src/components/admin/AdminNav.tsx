@@ -15,6 +15,7 @@ const sharedLinks = [
   { href: "/admin/standar-pelayanan", label: "Standar Pelayanan" },
   { href: "/admin/dokter", label: "Kelola Dokter" },
   { href: "/admin/jadwal", label: "Jadwal Dokter" },
+  { href: "/admin/pengaduan", label: "Pengaduan" },
   { href: "/admin/settings", label: "Pengaturan Situs" },
 ];
 
